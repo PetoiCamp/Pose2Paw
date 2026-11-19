@@ -143,7 +143,7 @@ produce a frame, and the model must load.
 
 ```bash
 source ~/camwalk-env/bin/activate
-cd ~/CamWalkingGame            # wherever you cloned it, see section 7
+cd ~/Pose2Paw            # wherever you cloned it, see section 7
 python3 pi/smoke_test.py
 ```
 
@@ -195,8 +195,8 @@ link with any serial terminal at 115200: sending `kup\n` should make the robot s
 
 ```bash
 cd ~
-git clone https://github.com/borntoleave/CamWalkingGame.git
-cd CamWalkingGame
+git clone https://github.com/PetoiCamp/Pose2Paw.git
+cd Pose2Paw
 git checkout feature/pi-zero
 ```
 

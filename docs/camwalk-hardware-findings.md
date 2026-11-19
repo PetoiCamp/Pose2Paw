@@ -294,7 +294,7 @@ before hitting the same wall.
 
 ```bash
 source ~/camwalk-env/bin/activate
-cd ~/CamWalkingGame
+cd ~/Pose2Paw
 
 python3 pi/smoke_test.py                                   # prerequisite gate
 python3 pi/t1_latency.py --seconds 30 --rot180 --load 1    # the v1 gate

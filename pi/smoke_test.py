@@ -4,7 +4,7 @@
 Run from the repo root with the venv active:
 
     source ~/camwalk-env/bin/activate
-    cd ~/CamWalkingGame
+    cd ~/Pose2Paw
     python3 pi/smoke_test.py
 
 This used to live as an inline heredoc in pi/README.md. It is a file now

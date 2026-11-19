@@ -153,7 +153,7 @@ would have taken.
 
 ```bash
 source ~/camwalk-env/bin/activate
-cd ~/CamWalkingGame
+cd ~/Pose2Paw
 python3 pi/smoke_test.py
 python3 pi/t1_latency.py --seconds 30 --rot180 --load 1          # the gate
 python3 pi/t1_latency.py --seconds 30 --rot180 --load 1 --poses 1 --width 320 --height 240

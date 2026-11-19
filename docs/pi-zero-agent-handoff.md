@@ -2,7 +2,7 @@
 
 **Written for:** an AI agent picking this up with no prior conversation context.
 **Date of investigation:** 2026-10-24 to 2026-11-01.
-**Repo:** `github.com/borntoleave/CamWalkingGame`, branch `feature/pi-zero`.
+**Repo:** `github.com/PetoiCamp/Pose2Paw`, branch `feature/pi-zero`.
 
 Read §2 and §3 before doing anything. They contain constraints that will waste
 hours if rediscovered.
@@ -181,13 +181,23 @@ current code** and the head pan is fast and decoupled from the body.
 | OS | Raspberry Pi OS Lite Bookworm 64-bit, `aarch64`, Python 3.11.2 |
 | RAM | 416 MiB usable, **1 GB swap configured** |
 | venv | `~/camwalk-env` (created with `--system-site-packages`) |
-| Repo | `~/CamWalkingGame`, branch `feature/pi-zero` |
+| Repo | `~/CamWalkingGame`, branch `feature/pi-zero` (see note) |
 | Camera | OV5647 (Pi Camera v1 sensor), 120° lens, 22-pin 15cm FFC |
 | WiFi | **2.4 GHz only** |
 | Power | **Outer** micro-USB marked `PWR IN`; inner port is data-only |
 
 Smoke test **passes**. Both libraries import in one interpreter, camera captures,
 model loads.
+
+> **Repo rename, 2026-11-18.** This project moved from
+> `borntoleave/CamWalkingGame` to **`PetoiCamp/Pose2Paw`**. The clone already on
+> the Pi predates that and still sits at `~/CamWalkingGame` pointing at the old
+> URL. GitHub redirects, so it keeps working, but either update it:
+> ```bash
+> cd ~/CamWalkingGame && git remote set-url origin https://github.com/PetoiCamp/Pose2Paw.git
+> ```
+> or re-clone, which gives you `~/Pose2Paw`. Commands below assume the fresh
+> path; substitute if you are using the existing clone.
 
 ### 4.2 Repo map
 
@@ -211,7 +221,7 @@ Pi 5 was available.
 ```bash
 ssh qqqddd@quadd-pipi.local
 source ~/camwalk-env/bin/activate
-cd ~/CamWalkingGame
+cd ~/Pose2Paw
 
 python3 pi/smoke_test.py
 python3 pi/t1_latency.py --seconds 30 --rot180 --load 1            # the gate

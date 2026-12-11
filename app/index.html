@@ -443,17 +443,40 @@
     .prompt-count-text {
       position: relative;
       display: inline-block;
-      isolation: isolate;
       color: transparent;
-      -webkit-text-stroke: max(1px, calc(2 * var(--prompt-unit))) #000;
-    }
-    .prompt-count-fill {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      color: #ffe600;
       -webkit-text-stroke: 0;
-      clip-path: inset(0 calc(100% - var(--countdown-fill, 0%)) 0 0);
+      white-space: pre;
+    }
+    .prompt-count-ch {
+      display: inline-block;
+      color: transparent;
+      -webkit-text-stroke: 0;
+      white-space: pre;
+      /* Ring of shadows. A text stroke miters a spike in the lower bowl of 2. */
+      --cs: max(1px, calc(2 * var(--prompt-unit)));
+      --a: calc(var(--cs) * 0.9239);
+      --b: calc(var(--cs) * 0.3827);
+      --c: calc(var(--cs) * 0.7071);
+      text-shadow:
+        var(--cs) 0 0 #000,
+        calc(var(--cs) * -1) 0 0 #000,
+        0 var(--cs) 0 #000,
+        0 calc(var(--cs) * -1) 0 #000,
+        var(--c) var(--c) 0 #000,
+        calc(var(--c) * -1) var(--c) 0 #000,
+        var(--c) calc(var(--c) * -1) 0 #000,
+        calc(var(--c) * -1) calc(var(--c) * -1) 0 #000,
+        var(--a) var(--b) 0 #000,
+        calc(var(--a) * -1) var(--b) 0 #000,
+        var(--a) calc(var(--b) * -1) 0 #000,
+        calc(var(--a) * -1) calc(var(--b) * -1) 0 #000,
+        var(--b) var(--a) 0 #000,
+        calc(var(--b) * -1) var(--a) 0 #000,
+        var(--b) calc(var(--a) * -1) 0 #000,
+        calc(var(--b) * -1) calc(var(--a) * -1) 0 #000;
+    }
+    .prompt-count-ch.on {
+      color: #ffe600;
     }
     .head-prompt.ready {
       --prompt-shadow: calc(3 * var(--prompt-unit));
@@ -2080,9 +2103,32 @@
     /** Finger demo ends a round sooner after the hands leave the frame. */
     const FINGER_ILLEGAL_RESET_MS = 2000;
     const COUNTDOWN_START = 3;
-    const COUNTDOWN_STEP_MS = 1000;
-    const COUNTDOWN_FILL_INTERVAL_MS = 500;
+    /** 3, then 2, then 1, 0.5s apart. The whole countdown lasts 1.5s. */
+    const COUNTDOWN_STEP_MS = 500;
     const COUNTDOWN_SEQUENCE = "3 . . 2 . . 1";
+    /**
+     * Time each sequence character turns fully on.
+     * Digits land on the 0.5s marks. Characters between them split that gap
+     * and light all at once — no partial clip through a glyph.
+     */
+    const COUNTDOWN_CHAR_LIGHT_MS = (() => {
+      const times = new Array(COUNTDOWN_SEQUENCE.length);
+      const digitAt = [];
+      for (let i = 0; i < COUNTDOWN_SEQUENCE.length; i++) {
+        const ch = COUNTDOWN_SEQUENCE[i];
+        if (ch >= "0" && ch <= "9") digitAt.push(i);
+      }
+      for (let d = 0; d < digitAt.length; d++) {
+        const start = digitAt[d];
+        const end = d + 1 < digitAt.length ? digitAt[d + 1] : COUNTDOWN_SEQUENCE.length;
+        const t0 = d * COUNTDOWN_STEP_MS;
+        const span = end - start;
+        for (let i = start; i < end; i++) {
+          times[i] = t0 + ((i - start) * COUNTDOWN_STEP_MS) / span;
+        }
+      }
+      return times;
+    })();
     const READY_FLASH_MS = 900;
 
     const READY_PHASE = {
@@ -2920,7 +2966,16 @@
       };
     }
 
-    function fillHeadPromptContent(el, text, phase, countdownFill = 0) {
+    function countdownCharsHtml() {
+      let html = "";
+      for (let i = 0; i < COUNTDOWN_SEQUENCE.length; i++) {
+        const ch = escapeHtml(COUNTDOWN_SEQUENCE[i]);
+        html += '<span class="prompt-count-ch">' + ch + "</span>";
+      }
+      return html;
+    }
+
+    function fillHeadPromptContent(el, text, phase, countdownElapsedMs = 0) {
       if (phase === READY_PHASE.READY_FLASH) {
         el.classList.add("ready");
         el.classList.toggle("ready-long", text.length > 20);
@@ -2933,17 +2988,18 @@
           el.innerHTML =
             escapeHtml(label) +
             '<span class="prompt-count"><span class="prompt-count-text">' +
-            COUNTDOWN_SEQUENCE +
-            '<span class="prompt-count-fill" aria-hidden="true">' +
-            COUNTDOWN_SEQUENCE +
-            "</span></span></span>";
+            countdownCharsHtml() +
+            "</span></span>";
           count = el.querySelector(".prompt-count-text");
-        } else if (el.firstChild.nodeValue !== label) {
+        } else if (el.firstChild && el.firstChild.nodeValue !== label) {
           el.firstChild.nodeValue = label;
         }
-        const fill = countdownFill + "%";
-        if (count.style.getPropertyValue("--countdown-fill") !== fill) {
-          count.style.setProperty("--countdown-fill", fill);
+        const chars = count.querySelectorAll(".prompt-count-ch");
+        for (let i = 0; i < chars.length; i++) {
+          const on = countdownElapsedMs >= COUNTDOWN_CHAR_LIGHT_MS[i];
+          if (chars[i].classList.contains("on") !== on) {
+            chars[i].classList.toggle("on", on);
+          }
         }
       } else if (phase === READY_PHASE.WAITING) {
         el.classList.add("illegal");
@@ -2964,16 +3020,19 @@
     }
 
     function fillReadyGatePrompt(el, gate, now) {
-      // Draw the fully filled sequence on the frame that enters READY_FLASH.
+      // Draw the fully lit sequence on the frame that enters READY_FLASH.
       if (gate.phase === READY_PHASE.READY_FLASH && gate.legal && now === gate.stepStartedAt) {
-        fillHeadPromptContent(el, t("getReadyN", { n: 1 }), READY_PHASE.COUNTDOWN, 100);
+        fillHeadPromptContent(
+          el,
+          t("getReadyN", { n: 1 }),
+          READY_PHASE.COUNTDOWN,
+          COUNTDOWN_START * COUNTDOWN_STEP_MS
+        );
       } else if (gate.phase === READY_PHASE.COUNTDOWN) {
-        const elapsed = (COUNTDOWN_START - gate.count) * COUNTDOWN_STEP_MS +
+        const elapsed =
+          (COUNTDOWN_START - gate.count) * COUNTDOWN_STEP_MS +
           Math.min(COUNTDOWN_STEP_MS, now - gate.stepStartedAt);
-        const filledMs = Math.floor(elapsed / COUNTDOWN_FILL_INTERVAL_MS) *
-          COUNTDOWN_FILL_INTERVAL_MS;
-        const fill = 100 * filledMs / (COUNTDOWN_START * COUNTDOWN_STEP_MS);
-        fillHeadPromptContent(el, gate.prompt, gate.phase, fill);
+        fillHeadPromptContent(el, gate.prompt, gate.phase, elapsed);
       } else {
         fillHeadPromptContent(el, gate.prompt, gate.phase);
       }

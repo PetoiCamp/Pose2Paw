@@ -844,3 +844,23 @@ test("fingerReadyHold: Nybble and Bittle robots, not Quaddle", () => {
   for (const id of ["nybbleQ", "nybble", "bittle", "bittleX", "bittleXArm"]) assert.equal(ROBOT_PROFILES[id].fingerReadyHold, true, id);
   assert.equal(ROBOT_PROFILES.quaddle.fingerReadyHold, undefined);
 });
+
+import { lineActionDue } from "../app/robot-profiles.js";
+
+test("lineActionDue: G then Z at once are both answered; a repeat within ms is not", () => {
+  const last = {};
+  assert.equal(lineActionDue(last, "gyroOff", 1000, 500), true);
+  assert.equal(lineActionDue(last, "randomOff", 1010, 500), true); // the Bittle X connect burst
+  assert.equal(lineActionDue(last, "randomOff", 1200, 500), false);
+  assert.equal(lineActionDue(last, "gyroOff", 1400, 500), false);
+  assert.equal(lineActionDue(last, "randomOff", 1600, 500), true);
+});
+
+test("Bittle X connect burst: banner G, then setup z's Z → gb and z both sent (round trip)", () => {
+  const BX = ROBOT_PROFILES.bittleX, last = {}, sent = [];
+  for (const [t, line] of [[0, "G"], [5, "g"], [10, "g"], [20, "Z"]]) {
+    const a = robotLineAction(BX, line);
+    if (a && lineActionDue(last, a, t, 500)) sent.push(a === "gyroOff" ? BX.gyroOffCmd.label : BX.randomOffCmd.label);
+  }
+  assert.deepEqual(sent, ["gb", "z"]);
+});

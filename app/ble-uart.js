@@ -65,8 +65,14 @@ export class SerialLog {
   }
 }
 
-/** Resolve when a complete line equal to token arrives after fromPos; reject after timeoutMs. */
+/** Lines that count as a command's echo: "z" toggles random mode and answers z (off) or Z (on). */
+export function echoTokens(token) {
+  return token === "z" ? ["z", "Z"] : [token];
+}
+
+/** Resolve when a complete line equal to token (or one of a list) arrives after fromPos; reject after timeoutMs. */
 export async function waitForToken(log, token, timeoutMs, fromPos = log.pos()) {
+  const want = Array.isArray(token) ? token : [token];
   const start = Date.now();
   let seen = fromPos;
   let carry = "";
@@ -76,11 +82,11 @@ export async function waitForToken(log, token, timeoutMs, fromPos = log.pos()) {
       const parts = (carry + log.since(seen)).replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
       carry = parts.pop() || "";
       seen = now;
-      if (parts.some((l) => l.trim() === token)) return true;
+      if (parts.some((l) => want.includes(l.trim()))) return true;
     }
     await new Promise((r) => setTimeout(r, 10));
   }
-  throw new Error("Token timeout: " + token);
+  throw new Error("Token timeout: " + want[0]);
 }
 
 /** The command token of a frame: its first byte ("I" for joint frames, "k" for "kup\n"). */
@@ -112,7 +118,7 @@ export function createEchoPacedWriter(rx, log, { split = (b) => [b], chunkLen = 
           const from = log.pos();
           for (let off = 0; off < frame.length; off += chunkLen) await send(frame.slice(off, off + chunkLen));
           try {
-            await waitForToken(log, tok, echoMs(tok), from);
+            await waitForToken(log, echoTokens(tok), echoMs(tok), from);
           } catch (e) {
             if (fi === frames.length - 1) throw e;
             onTimeout(tok, fi);

@@ -424,6 +424,13 @@ export function profileFromBanner(text) {
   return best ? best.id : null;
 }
 
+/** Throttle per action (lastAt: { action: time }): true, and records now, unless that action ran within ms. */
+export function lineActionDue(lastAt, action, now, ms) {
+  if (lastAt[action] != null && now - lastAt[action] < ms) return false;
+  lastAt[action] = now;
+  return true;
+}
+
 /**
  * One received serial line → what the app should send back (OpenCatEsp32 robots).
  * "G": gyro balance came back on (the firmware does this after rest/calibration) → "gyroOff" (profile.gyroOffCmd).

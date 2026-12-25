@@ -158,3 +158,19 @@ test("no echo: the write rejects after its timeout and the next write still goes
   await assert.rejects(w.write(enc("kup\n")), /Token timeout/);
   assert.equal(fw.executed.length, 2);
 });
+
+import { echoTokens } from "../app/ble-uart.js";
+
+test("echoTokens: z echoes as z or Z (Z = random mode turned on); others only themselves", () => {
+  assert.deepEqual(echoTokens("z"), ["z", "Z"]);
+  assert.deepEqual(echoTokens("I"), ["I"]);
+  assert.deepEqual(echoTokens("k"), ["k"]);
+});
+
+test("waitForToken: takes a list; a z frame resolves on the robot's Z", async () => {
+  const log = new SerialLog({ max: 100, keep: 50 });
+  const pos = log.pos();
+  setTimeout(() => log.append("Z\r\n"), 20);
+  assert.equal(await waitForToken(log, echoTokens("z"), 500, pos), true);
+  await assert.rejects(waitForToken(log, "z", 60, log.pos()), /Token timeout: z/);
+});

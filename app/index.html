@@ -1647,6 +1647,7 @@
       splitIFrame,
       profileIdFromReply,
       robotLineAction,
+      lineActionDue,
       robotMismatch,
       neckAngles,
       shoulderAngle,
@@ -5235,13 +5236,11 @@
 
     const transport = new RobotTransport();
     /** Keep gyro reactions and random mode off all session: answer the robot's G and Z (robotLineAction). */
-    let lastLineActionAt = 0;
+    const lastLineActionAt = {}; // per action: the banner's G must not swallow the setup z's Z
     transport.onLine = (line) => {
       const action = robotProfileKnown ? robotLineAction(activeProfile(), line) : null;
       if (!action || !transport.isConnected()) return;
-      const now = performance.now();
-      if (now - lastLineActionAt < 500) return; // one answer per burst
-      lastLineActionAt = now;
+      if (!lineActionDue(lastLineActionAt, action, performance.now(), 500)) return; // one answer per burst
       const c = action === "gyroOff" ? activeProfile().gyroOffCmd : activeProfile().randomOffCmd;
       transport
         .send(c.text || encodeCommand(c.token, c.params), { addNewline: true, logConsole: false, logSerial: false })

@@ -4,7 +4,39 @@
 
 A hands-on physical AI demo for classrooms, makerspaces and exhibitions, by [Petoi](https://www.petoi.com/?utm_source=github&utm_medium=readme&utm_campaign=pose2paw).
 
+> **Beta.** Pose2Paw works, but it is still being improved, and some robots and modes have known issues (see [Issues](https://github.com/PetoiCamp/Pose2Paw/issues)). [Contributions are welcome](#contributing).
+
 [![A seated person moves their arms and knees in front of a laptop webcam, the app draws their skeleton, and the Quaddle robot dog walks forward and switches to a tripod gait](media/hero-body-tracking.gif)](https://www.youtube.com/watch?v=8U3mROh88vQ)
+
+## Quick start
+
+1. Clone or [download](https://github.com/PetoiCamp/Pose2Paw/archive/refs/heads/main.zip) this repository.
+2. Run the launcher for your computer from the top-level folder:
+
+| OS | Launch |
+|----|--------|
+| macOS | Double-click **`AutorunMac.command`** (uses built-in `python3`) |
+| Windows | Double-click **`AutorunWin.bat`** (calls `scripts\AutorunWin.ps1`, **no Python**) |
+| Linux | Run **`./AutorunLinux.sh`** (uses `python3`; opens Chrome) |
+
+3. Make sure the page opens in **Chrome**. Click **Open Camera** and allow camera access.
+4. Connect your robot (see [Connect your robot](#connect-your-robot)), then follow the on-screen prompts to get ready.
+5. Give the robot room so it can't walk off the table. A long rectangular box makes a good track.
+6. **🧍 Stand** gets the robot back in its standing position at any time: use it when a session leaves the legs (or the head and tail) in an odd pose, or before the next person takes over. It also pauses tracking, so the robot stays standing until you do the start step again. Because of a known bug, you may need to press it a few times.
+
+Web files live under **`app/`** so you do not double-click `index.html` by mistake. Keep the server window open while demoing.
+
+Windows opens `http://127.0.0.1:8080/` (IPv4) to avoid `localhost` → `::1` connection refused.
+
+Manual equivalent (any OS with Python):
+
+```bash
+cd app
+python3 -m http.server 8080 --bind 127.0.0.1
+# open http://127.0.0.1:8080
+```
+
+If Safari shows *HTTPS-Only* / `WebKitErrorDomain:305`, switch to Chrome, or turn off Safari → Settings → Privacy → **HTTPS-Only Mode**.
 
 ## Demo videos
 
@@ -73,36 +105,6 @@ Stand in front of the webcam. Your left and right elbows and knees map to the ro
 ### 4. Body Follow (Quaddle)
 
 The robot reacts to where you are: its eyes follow you, it leans toward you, and with **Step** turned on it walks toward you as you approach and backs away as you retreat. Needs current robot firmware; the in-app Help has a pre-demo check.
-
-## Quick start
-
-1. Clone or [download](https://github.com/PetoiCamp/Pose2Paw/archive/refs/heads/main.zip) this repository.
-2. Run the launcher for your computer from the top-level folder:
-
-| OS | Launch |
-|----|--------|
-| macOS | Double-click **`AutorunMac.command`** (uses built-in `python3`) |
-| Windows | Double-click **`AutorunWin.bat`** (calls `scripts\AutorunWin.ps1`, **no Python**) |
-| Linux | Run **`./AutorunLinux.sh`** (uses `python3`; opens Chrome) |
-
-3. Make sure the page opens in **Chrome**. Click **Open Camera** and allow camera access.
-4. Connect your robot (next section), then follow the on-screen prompts to get ready.
-5. Give the robot room so it can't walk off the table. A long rectangular box makes a good track.
-6. **🧍 Stand** gets the robot back in its standing position at any time: use it when a session leaves the legs (or the head and tail) in an odd pose, or before the next person takes over. It also pauses tracking, so the robot stays standing until you do the start step again. Because of a known bug, you may need to press it a few times.
-
-Web files live under **`app/`** so you do not double-click `index.html` by mistake. Keep the server window open while demoing.
-
-Windows opens `http://127.0.0.1:8080/` (IPv4) to avoid `localhost` → `::1` connection refused.
-
-Manual equivalent (any OS with Python):
-
-```bash
-cd app
-python3 -m http.server 8080 --bind 127.0.0.1
-# open http://127.0.0.1:8080
-```
-
-If Safari shows *HTTPS-Only* / `WebKitErrorDomain:305`, switch to Chrome, or turn off Safari → Settings → Privacy → **HTTPS-Only Mode**.
 
 ## Connect your robot
 
@@ -206,6 +208,15 @@ In Elbow & Knee mode, each of the 4 `gaitJoints` swings ±25° around its `neutr
 **How can students learn AI hands-on, not just in a simulator?** This demo pairs AI computer vision with a real robot on a real table, so students see what a simulator hides: feet slipping, the robot tipping, a gait that works in theory but not on the floor.
 
 **Can I train my robot with my poses?** Yes. Every movement you make is a demonstration: you work out the joint timing for a gait, and the robot follows it in real time. Live control itself is pose-based teleoperation; your movements drive the robot directly, which makes it a quick way to feel what multi-joint gaits take.
+
+## Contributing
+
+Pose2Paw is in beta, and we welcome help to improve it: bug reports, fixes, new robot profiles, translations and better docs.
+
+- **Found a bug or have an idea?** [Open an issue](https://github.com/PetoiCamp/Pose2Paw/issues). For robot problems, say which robot and how it was connected, and paste the lines from the app's Serial Monitor.
+- **Want to change the code?** Fork the repository, make your change on a branch and open a pull request. Run the tests first with `node --test tests/`.
+- **Adding a robot?** Start from [Adding a robot](#adding-a-robot).
+- **Translations** live in `app/i18n/`, one JSON file per language; every file needs the same keys as `en.json`.
 
 ## Credits
 
